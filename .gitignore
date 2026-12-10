@@ -1,0 +1,4 @@
+# Pliki robocze i oryginały - nie publikujemy ich razem ze stroną
+*.psd
+GRAFIKI/PNG/NOWE-*/
+.claude/
