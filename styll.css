@@ -896,9 +896,8 @@ nav.nav-thanks {
     width: 1200px; /* Current size */
     max-width: 100%;
     height: auto;
-    border-radius: 20px; /* Rounded corners */
-    border: 2px solid #ff0000; /* Reduced border thickness */
-    box-shadow: 0 0 15px rgba(255, 0, 0, 0.8); /* Adjusted red glow */
+    display: block;
+    /* Bez ramki i poświaty z CSS - grafiki 2026 mają ramkę wtopioną w sam obraz */
     opacity: 0; /* Initially hidden */
     transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 1.2s ease-out;
     will-change: transform, opacity;
@@ -980,7 +979,6 @@ nav.nav-thanks {
 
     .animated-image {
         width: 100%;
-        border-width: 1px; /* Cieńsza ramka */
     }
 
     /* Zmniejszenie dystansu animacji na telefonie, żeby strona nie "pływała" na boki */
@@ -1251,6 +1249,134 @@ nav.nav-thanks {
     }
 }
 
+/* Galeria ułożona przez JS (script.js): zdjęcia w kolejności czytania,
+   każde trafia do najkrótszej kolumny, więc kolumny kończą się równo */
+.dj-gallery.is-balanced {
+    column-count: auto;
+    display: flex;
+    flex-direction: column; /* segmenty masonry i wyróżnione rzędy jeden pod drugim */
+    gap: 15px;
+}
+
+.dj-gallery.is-balanced .dj-seg {
+    display: flex;
+    align-items: stretch; /* wszystkie kolumny segmentu tej samej wysokości */
+    gap: 15px;
+}
+
+/* --- WYRÓŻNIONE KADRY: szerokie zdjęcie na 2 kolumny + pionowe obok --- */
+.dj-gallery.is-balanced .dj-feature-row {
+    display: flex;
+    align-items: stretch;
+    gap: 15px;
+}
+
+.dj-gallery.is-balanced .dj-feature-row .is-featured {
+    flex: 0 0 calc((200% - 15px) / 3); /* dokładnie 2 kolumny + odstęp */
+    aspect-ratio: 3 / 2;
+}
+
+/* zdjęcie obok wyróżnionego dopasowuje się do jego wysokości (nie odwrotnie) */
+.dj-gallery.is-balanced .dj-feature-row .is-companion {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+}
+
+.dj-gallery.is-balanced .dj-feature-row .is-companion img {
+    position: absolute;
+    inset: 0;
+}
+
+/* dwa poziome zdjęcia jedno nad drugim obok wyróżnionego */
+.dj-gallery.is-balanced .dj-stack {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* kadr na całą szerokość - kinowy przerywnik */
+.dj-gallery.is-balanced .dj-feature-row.is-full .is-featured {
+    flex: 1 1 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.dj-gallery.is-balanced .dj-feature-row .gallery-item img {
+    width: 100%;
+    height: 100%;
+}
+
+/* subtelny czerwony akcent na wyróżnionym kadrze */
+.dj-gallery .gallery-item.is-featured {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 0, 0, 0.35);
+}
+
+.dj-gallery .gallery-item.is-featured:hover {
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(255, 0, 0, 0.35);
+}
+
+.dj-gallery.is-balanced .dj-col {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Brakującą wysokość krótszej kolumny dzielimy równo między jej zdjęcia
+   (minimalne przycięcie kadru), dzięki czemu galeria kończy się równą linią */
+.dj-gallery.is-balanced .gallery-item {
+    margin-bottom: 0;
+    flex: 1 1 auto;
+    display: flex;
+}
+
+.dj-gallery.is-balanced .gallery-item img {
+    flex: 1 1 auto;
+    min-height: 0;
+    object-fit: cover;
+}
+
+/* Finał galerii: 3 pionowe zdjęcia w jednym równym rzędzie */
+.gallery-trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 40px auto;
+}
+
+.dj-gallery + .gallery-trio {
+    margin-top: -25px; /* ten sam odstęp 15px co między zdjęciami galerii */
+}
+
+.gallery-trio .gallery-item {
+    margin-bottom: 0;
+    aspect-ratio: 9 / 16;
+    background: #111;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.gallery-trio .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+    .gallery-trio {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dj-gallery .gallery-item {
+    background: #111; /* tło na czas ładowania zdjęcia */
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
 /* --- MANUAL CAROUSEL (SLIDER ZE STRZAŁKAMI) --- */
 .carousel-container {
     position: relative;
@@ -1383,4 +1509,143 @@ nav.nav-thanks {
         height: auto;
         margin-bottom: 15px;
     }
+}
+
+/* --- GALERIA: płynniejsze pojawianie się zdjęć --- */
+.gallery-item {
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease, opacity 0.7s ease;
+}
+.gallery-item.reveal:not(.active) {
+    transform: translateY(24px);
+}
+
+/* --- LIGHTBOX (powiększone zdjęcie) --- */
+html.lb-lock, html.lb-lock body {
+    overflow: hidden;
+}
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.94);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.lightbox.open {
+    opacity: 1;
+    visibility: visible;
+}
+.lb-stage {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 90px;
+    box-sizing: border-box;
+}
+.lb-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    user-select: none;
+}
+.lb-img.lb-loaded {
+    opacity: 1;
+    transform: scale(1);
+}
+.lb-btn {
+    position: absolute;
+    z-index: 2;
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.6);
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.lb-btn:hover,
+.lb-btn:focus-visible {
+    background: #ff0000;
+    border-color: #ff0000;
+    outline: none;
+}
+.lb-close { top: 18px; right: 18px; font-size: 30px; }
+.lb-prev  { left: 20px; top: 50%; transform: translateY(-50%); }
+.lb-next  { right: 20px; top: 50%; transform: translateY(-50%); }
+.lb-counter {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+}
+@media (max-width: 768px) {
+    .lb-stage { padding: 60px 8px; }
+    .lb-prev, .lb-next {
+        top: auto;
+        bottom: 12px;
+        transform: none;
+        width: 44px;
+        height: 44px;
+    }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+    .lb-counter { bottom: 26px; }
+}
+
+/* --- PRZYCISK "DO GÓRY" --- */
+.back-to-top {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9000;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 0, 0, 0.6);
+    background: rgba(10, 10, 10, 0.75);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 14px rgba(255, 0, 0, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease, background 0.2s ease;
+}
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.back-to-top:hover,
+.back-to-top:focus-visible {
+    background: #ff0000;
+    outline: none;
+}
+@media (max-width: 768px) {
+    .back-to-top { right: 14px; bottom: 14px; width: 42px; height: 42px; }
 }
